@@ -566,3 +566,7 @@ Auto-reopens when the last real buffer is closed.
 | `<localleader>lt` / `<localleader>li`  | Toggle / invert list type                                                |
 | `<localleader>id`                      | Insert date                                                              |
 | `<localleader>cm`                      | Magnify code block                                                       |
+
+## Support
+
+If you read this far, please consider starring the repo ⭐
