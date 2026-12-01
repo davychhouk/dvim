@@ -1,11 +1,11 @@
 local M = {}
 
 M.claude = {
-  CLAUDE = "󰬊",
+  CLAUDE = "",
 }
 
 M.codex = {
-  CODEX = "",
+  CODEX = "",
 }
 
 M.dap = {
