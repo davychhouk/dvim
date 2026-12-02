@@ -1,0 +1,43 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: JohnnyMorganz/stylua-action@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          version: 2.6.0
+          args: --check .
+      - name: selene
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download 0.33.0 -R Kampfkarren/selene -p 'selene-0.33.0-linux.zip' -O selene.zip
+          unzip -q selene.zip && chmod +x selene && ./selene .
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: nightly
+      - uses: actions/cache@v6
+        with:
+          path: ~/.local/share/nvim/lazy
+          key: lazy-${{ hashFiles('lazy-lock.json') }}
+      - name: install plugins
+        run: |
+          mkdir -p ~/.config && ln -s "$PWD" ~/.config/nvim
+          nvim --headless '+Lazy! restore' +qa
+      - name: startup check
+        run: |
+          nvim --headless +'lua vim.defer_fn(function() if vim.v.errmsg ~= "" then io.stderr:write(vim.v.errmsg, "\n") vim.cmd.cquit() end vim.cmd.qall() end, 3000)'
