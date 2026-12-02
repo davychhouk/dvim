@@ -4,7 +4,7 @@ A Customized Neovim config (Nvim + Snacks.nvim + lazy.nvim).
 
 Background and motivation: [My Neovim Journey](https://davychhouk.cc/blog/my-neovim-journey).
 
-<img width="1509" height="947" alt="image" src="https://github.com/user-attachments/assets/87829ab2-8119-40f3-9e84-0e89de8aa447" />
+<img width="3021" height="1894" alt="image" src="https://github.com/user-attachments/assets/203e21a7-c2c3-41ab-828b-b50725f4d635" />
 
 ## Adoption
 
