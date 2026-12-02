@@ -30,14 +30,21 @@ jobs:
         with:
           neovim: true
           version: nightly
+      - name: install tree-sitter cli
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.27.2 -R tree-sitter/tree-sitter -p 'tree-sitter-linux-x64.gz' -O - | gunzip | sudo tee /usr/local/bin/tree-sitter > /dev/null
+          sudo chmod +x /usr/local/bin/tree-sitter
       - uses: actions/cache@v6
         with:
-          path: ~/.local/share/nvim/lazy
-          key: lazy-${{ hashFiles('lazy-lock.json') }}
+          path: |
+            ~/.local/share/nvim/lazy
+            ~/.local/share/nvim/site
+          key: nvim-${{ hashFiles('lazy-lock.json', 'lua/plugin/nvim-treesitter.lua') }}
       - name: install plugins
         run: |
           mkdir -p ~/.config && ln -s "$PWD" ~/.config/nvim
           nvim --headless '+Lazy! restore' +qa
       - name: startup check
-        run: |
-          nvim --headless +'lua vim.defer_fn(function() if vim.v.errmsg ~= "" then io.stderr:write(vim.v.errmsg, "\n") vim.cmd.cquit() end vim.cmd.qall() end, 3000)'
+        run: nvim --headless --cmd 'luafile .github/startup-check.lua'
