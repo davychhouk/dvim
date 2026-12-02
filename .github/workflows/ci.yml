@@ -1,0 +1,50 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: JohnnyMorganz/stylua-action@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          version: 2.6.0
+          args: --check .
+      - name: selene
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download 0.33.0 -R Kampfkarren/selene -p 'selene-0.33.0-linux.zip' -O selene.zip
+          unzip -q selene.zip && chmod +x selene && ./selene .
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: nightly
+      - name: install tree-sitter cli
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.27.2 -R tree-sitter/tree-sitter -p 'tree-sitter-linux-x64.gz' -O - | gunzip | sudo tee /usr/local/bin/tree-sitter > /dev/null
+          sudo chmod +x /usr/local/bin/tree-sitter
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.local/share/nvim/lazy
+            ~/.local/share/nvim/site
+          key: nvim-${{ hashFiles('lazy-lock.json', 'lua/plugin/nvim-treesitter.lua') }}
+      - name: install plugins
+        run: |
+          mkdir -p ~/.config && ln -s "$PWD" ~/.config/nvim
+          nvim --headless '+Lazy! restore' +qa
+      - name: startup check
+        run: nvim --headless --cmd 'luafile .github/startup-check.lua'
