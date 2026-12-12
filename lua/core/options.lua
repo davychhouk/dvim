@@ -21,6 +21,15 @@ o.wrap = false
 -- when wrap is toggled on (<leader>uw): break at words, keep indentation
 o.linebreak = true
 o.breakindent = true
+-- soft-wrap prose; skip diffs so both sides stay aligned
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = { "markdown", "vimwiki" },
+  callback = function()
+    if not vim.wo.diff then
+      vim.opt_local.wrap = true
+    end
+  end,
+})
 
 -- keep cursor away from screen edges
 o.scrolloff = 8
