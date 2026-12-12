@@ -22,6 +22,24 @@ o.wrap = false
 o.linebreak = true
 o.breakindent = true
 
+-- soft-wrap prose; skip diffs so both sides stay aligned
+-- BufWinEnter too: FileType can fire in a hidden autocmd window (e.g. Snacks.scratch)
+vim.api.nvim_create_autocmd({ "FileType", "BufWinEnter" }, {
+  callback = function(ev)
+    local ft = vim.bo[ev.buf].filetype
+    if ft ~= "markdown" and ft ~= "vimwiki" or vim.wo.diff or vim.fn.win_gettype() == "autocmd" then
+      return
+    end
+    -- once per window+buffer, so a <leader>uw toggle survives buffer switches and reloads
+    local key = "md_wrap_" .. ev.buf
+    if vim.w[key] then
+      return
+    end
+    vim.w[key] = true
+    vim.opt_local.wrap = true
+  end,
+})
+
 -- keep cursor away from screen edges
 o.scrolloff = 8
 o.sidescrolloff = 8
