@@ -7,6 +7,9 @@ return {
   ft = { "markdown", "vimwiki" },
   config = function()
     require("render-markdown").setup({
+      win_options = {
+        wrap = { default = vim.o.wrap, rendered = true },
+      },
       completions = {
         lsp = { enabled = true },
       },
