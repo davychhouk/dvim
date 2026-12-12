@@ -27,16 +27,15 @@ o.breakindent = true
 vim.api.nvim_create_autocmd({ "FileType", "BufWinEnter" }, {
   callback = function(ev)
     local ft = vim.bo[ev.buf].filetype
-    if ft ~= "markdown" and ft ~= "vimwiki" or vim.wo.diff then
+    if ft ~= "markdown" and ft ~= "vimwiki" or vim.wo.diff or vim.fn.win_gettype() == "autocmd" then
       return
     end
-    -- only on first display, so a <leader>uw toggle sticks across buffer switches
-    if ev.event == "BufWinEnter" then
-      if vim.b[ev.buf].wrap_applied then
-        return
-      end
-      vim.b[ev.buf].wrap_applied = true
+    -- once per window+buffer, so a <leader>uw toggle survives buffer switches and reloads
+    local key = "md_wrap_" .. ev.buf
+    if vim.w[key] then
+      return
     end
+    vim.w[key] = true
     vim.opt_local.wrap = true
   end,
 })
