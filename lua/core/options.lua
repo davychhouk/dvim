@@ -22,10 +22,11 @@ o.wrap = false
 o.linebreak = true
 o.breakindent = true
 -- soft-wrap prose; skip diffs so both sides stay aligned
-vim.api.nvim_create_autocmd("FileType", {
-  pattern = { "markdown", "vimwiki" },
-  callback = function()
-    if not vim.wo.diff then
+-- BufWinEnter too: FileType can fire in a hidden autocmd window (e.g. Snacks.scratch)
+vim.api.nvim_create_autocmd({ "FileType", "BufWinEnter" }, {
+  callback = function(ev)
+    local ft = vim.bo[ev.buf].filetype
+    if (ft == "markdown" or ft == "vimwiki") and not vim.wo.diff then
       vim.opt_local.wrap = true
     end
   end,
