@@ -10,7 +10,8 @@ return {
       completions = {
         lsp = { enabled = true },
       },
-      -- snacks.image renders mermaid blocks and math; leave them untouched
+      -- Snacks handles images, Mermaid blocks and math.
+      link = { image = "", image_custom = false },
       code = { disable = { "mermaid" } },
       latex = { enabled = false },
     })
