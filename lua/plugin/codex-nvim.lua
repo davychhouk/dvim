@@ -15,13 +15,16 @@ return {
   },
   config = function(_, opts)
     require("codex").setup(opts)
+    local state = require("codex.state")
     local group = vim.api.nvim_create_augroup("dvim_codex", { clear = true })
     vim.api.nvim_create_autocmd("TermClose", {
       group = group,
       callback = function(args)
-        if vim.v.event.status ~= 0 or vim.bo[args.buf].filetype ~= "codex" then
+        if vim.v.event.status ~= 0 or args.buf ~= state.buf then
           return
         end
+        -- Neovim keeps the last window alive after its buffer is deleted.
+        state.win = nil
         vim.schedule(function()
           if vim.api.nvim_buf_is_valid(args.buf) then
             vim.api.nvim_buf_delete(args.buf, {})
