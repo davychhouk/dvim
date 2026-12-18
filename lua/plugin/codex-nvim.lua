@@ -26,6 +26,10 @@ return {
         -- Neovim keeps the last window alive after its buffer is deleted.
         state.win = nil
         vim.schedule(function()
+          -- Close windows first: deleting the current buffer with no other listed buffer swaps in an empty one instead.
+          for _, win in ipairs(vim.fn.win_findbuf(args.buf)) do
+            pcall(vim.api.nvim_win_close, win, true)
+          end
           if vim.api.nvim_buf_is_valid(args.buf) then
             vim.api.nvim_buf_delete(args.buf, {})
           end

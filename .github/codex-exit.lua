@@ -23,6 +23,8 @@ local function exit()
   )
 end
 
+-- Match a real startup: the dashboard replaces the only listed buffer.
+vim.bo.buflisted = false
 local win = api.nvim_get_current_win()
 require("snacks").dashboard.open({ win = win, sections = { { text = "DVIM" } } })
 local dashboard = api.nvim_get_current_buf()
