@@ -15,8 +15,22 @@ return {
   },
   config = function(_, opts)
     require("codex").setup(opts)
+    local group = vim.api.nvim_create_augroup("dvim_codex", { clear = true })
+    vim.api.nvim_create_autocmd("TermClose", {
+      group = group,
+      callback = function(args)
+        if vim.v.event.status ~= 0 or vim.bo[args.buf].filetype ~= "codex" then
+          return
+        end
+        vim.schedule(function()
+          if vim.api.nvim_buf_is_valid(args.buf) then
+            vim.api.nvim_buf_delete(args.buf, {})
+          end
+        end)
+      end,
+    })
     vim.api.nvim_create_autocmd({ "BufEnter", "TermEnter", "TermOpen", "WinEnter" }, {
-      group = vim.api.nvim_create_augroup("codex_start_insert", { clear = true }),
+      group = group,
       callback = function()
         vim.schedule(function()
           local buf = vim.api.nvim_get_current_buf()
