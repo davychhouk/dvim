@@ -48,3 +48,5 @@ jobs:
           nvim --headless '+Lazy! restore' +qa
       - name: startup check
         run: nvim --headless --cmd 'luafile .github/startup-check.lua'
+      - name: Codex exit and reopen
+        run: nvim -l .github/codex-exit.lua
