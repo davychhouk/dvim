@@ -170,7 +170,7 @@ Rust tests run through rustaceanvim's built-in neotest adapter (no extra plugin)
 | Plugin                                                      | Description             |
 | ----------------------------------------------------------- | ----------------------- |
 | [claudecode.nvim](https://github.com/coder/claudecode.nvim) | Claude Code integration |
-| [codex.nvim](https://github.com/johnseth97/codex.nvim)      | Codex CLI integration   |
+| [codex.nvim](https://github.com/nwiizo/codex.nvim)          | Codex CLI integration   |
 
 ### Productivity
 
@@ -549,6 +549,8 @@ Auto-reopens when the last real buffer is closed.
 | Key          | Action       |
 | ------------ | ------------ |
 | `<leader>cx` | Toggle Codex |
+
+Use `:CodexAdd` for the current file or `:CodexAddVisual` for a selection. Both add context without submitting. Use `:CodexDiff` to review Git changes.
 
 ### Neorg (`.norg` files)
 
