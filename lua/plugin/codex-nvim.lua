@@ -11,6 +11,12 @@ return {
     require("codex").setup(opts)
     vim.api.nvim_create_user_command("CodexToggle", "Codex", {})
     vim.api.nvim_create_autocmd("User", {
+      pattern = { "CodexStarted", "CodexOpened" },
+      callback = function(event)
+        vim.wo[event.data.winid].winfixwidth = true
+      end,
+    })
+    vim.api.nvim_create_autocmd("User", {
       pattern = "CodexStarted",
       callback = function(event)
         local buf = event.data.bufnr

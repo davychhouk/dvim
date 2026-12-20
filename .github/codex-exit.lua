@@ -11,6 +11,7 @@ spec.config(nil, spec.opts)
 local function open()
   vim.cmd.Codex()
   assert(vim.b.codex_nvim_terminal and vim.bo.buftype == "terminal", "expected a Codex terminal")
+  assert(vim.wo.winfixwidth, "expected a fixed-width Codex pane")
 end
 
 local function exit()
