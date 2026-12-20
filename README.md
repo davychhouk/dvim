@@ -546,11 +546,21 @@ Auto-reopens when the last real buffer is closed.
 
 **Codex**
 
-| Key          | Action       |
-| ------------ | ------------ |
-| `<leader>cx` | Toggle Codex |
+| Key           | Action                                                   |
+| ------------- | -------------------------------------------------------- |
+| `<leader>cxx` | Toggle Codex (normal or terminal)                         |
+| `<leader>cxC` | Continue the latest session                              |
+| `<leader>cxr` | Pick a session to resume                                 |
+| `<leader>cxf` | Focus Codex                                              |
+| `<leader>cxp` | Enter a prompt                                           |
+| `<leader>cxa` | Draft a question about the current file or selection     |
+| `<leader>cxe` | Draft an edit request for the selection (visual)         |
+| `<leader>cxb` | Add the current file or selection without submitting     |
+| `<leader>cxs` | Send the selection immediately (visual)                  |
+| `<leader>cxd` | View tracked Git changes                                 |
+| `<leader>cxv` | Ask Codex to review uncommitted changes                  |
 
-Use `:CodexAdd` for the current file or `:CodexAddVisual` for a selection. Both add context without submitting. Use `:CodexDiff` to review Git changes.
+Use `<C-s>` to submit a draft. In the Codex terminal, `<C-q>` hides the pane and keeps the session running.
 
 ### Neorg (`.norg` files)
 

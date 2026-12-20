@@ -3,6 +3,9 @@ return {
   name = "nwiizo-codex.nvim",
   lazy = false,
   opts = {
+    selection = {
+      keymaps = { ask = "<leader>cxa", edit = "<leader>cxe" },
+    },
     terminal = {
       split_width_percentage = 0.375,
     },
@@ -29,6 +32,16 @@ return {
     })
   end,
   keys = {
-    { "<leader>cx", "<cmd>Codex<cr>", mode = { "n", "t" }, desc = "Toggle Codex" },
+    { "<leader>cxa", "<cmd>CodexAsk<cr>", desc = "Ask Codex About File" },
+    { "<leader>cxb", "<cmd>CodexAdd<cr>", desc = "Add Current File to Codex" },
+    { "<leader>cxb", ":<C-u>CodexAddVisual<cr>", mode = "x", desc = "Add Selection to Codex" },
+    { "<leader>cxC", "<cmd>CodexContinue<cr>", desc = "Continue Latest Codex Session" },
+    { "<leader>cxd", "<cmd>CodexDiff<cr>", desc = "Show Git Diff" },
+    { "<leader>cxf", "<cmd>CodexFocus<cr>", desc = "Focus Codex" },
+    { "<leader>cxp", "<cmd>CodexPrompt<cr>", desc = "Prompt Codex" },
+    { "<leader>cxr", "<cmd>CodexResume<cr>", desc = "Resume Codex Session" },
+    { "<leader>cxs", ":<C-u>CodexSendVisual<cr>", mode = "x", desc = "Send Selection to Codex" },
+    { "<leader>cxv", "<cmd>CodexReview<cr>", desc = "Review Changes with Codex" },
+    { "<leader>cxx", "<cmd>Codex<cr>", mode = { "n", "t" }, desc = "Toggle Codex" },
   },
 }
