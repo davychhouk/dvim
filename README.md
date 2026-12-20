@@ -567,8 +567,8 @@ Use `Alt-h`, `Alt-j`, `Alt-k`, or `Alt-l` to move the current line or visual sel
 | `<leader>cxv` | Ask Codex to review uncommitted changes                  |
 
 - In an Ask or Edit draft, press `<C-s>` to submit.
-- In the Codex pane, `<C-q>` hides a running session or closes completed review output.
-- If a hidden review finishes, use `<leader>cxx`, `:Codex`, or `:CodexToggle` to read it. A running session takes priority.
+- Successful chats close automatically. Reviews and failed commands keep their output until you close it with `<C-q>`. During a running session, `<C-q>` hides the pane.
+- Use `<leader>cxx`, `:Codex`, or `:CodexToggle` to read the latest hidden output. A running session takes priority. Starting a new review discards previous hidden output.
 - Before continuing, resuming, or starting a review, stop any running session with `:CodexStop`. Hiding the pane keeps the session running.
 
 ### Neorg

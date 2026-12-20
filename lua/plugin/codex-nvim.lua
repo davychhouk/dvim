@@ -7,26 +7,35 @@ return {
       keymaps = { ask = "<leader>cxa", edit = "<leader>cxe" },
     },
     terminal = {
+      auto_close = false,
       split_width_percentage = 0.375,
     },
   },
   config = function(_, opts)
     local codex = require("codex")
     codex.setup(opts)
+    local subcommand = #require("codex.config").get().cmd + 1
+    local hidden
+    local function has_output()
+      return hidden and vim.api.nvim_buf_is_valid(hidden) and #vim.fn.win_findbuf(hidden) == 0
+    end
+
+    local function replace_hidden(buf)
+      if has_output() then
+        vim.api.nvim_buf_delete(hidden, {})
+      end
+      hidden = buf
+    end
+
     vim.api.nvim_create_user_command("Codex", function(args)
-      -- The plugin releases completed reviews even when their output is hidden.
-      if #args.fargs == 0 and not codex.status().bufnr then
-        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-          if vim.b[buf].codex_output and #vim.fn.win_findbuf(buf) == 0 then
-            local width = math.floor(vim.o.columns * opts.terminal.split_width_percentage)
-            vim.api.nvim_open_win(buf, true, { split = "right", win = -1, width = width })
-            vim.wo.winfixwidth = true
-            return
-          end
-        end
+      if #args.fargs == 0 and has_output() and not codex.status().bufnr then
+        local width = math.floor(vim.o.columns * opts.terminal.split_width_percentage)
+        vim.api.nvim_open_win(hidden, true, { split = "right", win = -1, width = width })
+        vim.wo.winfixwidth = true
+        return
       end
       codex.toggle(args.fargs)
-    end, { nargs = "*", desc = "Toggle Codex or restore hidden review output" })
+    end, { nargs = "*", desc = "Toggle Codex or restore hidden output" })
     vim.api.nvim_create_user_command("CodexToggle", "Codex", {})
     vim.api.nvim_create_autocmd("User", {
       pattern = { "CodexStarted", "CodexOpened" },
@@ -38,6 +47,10 @@ return {
       pattern = "CodexStarted",
       callback = function(event)
         local buf = event.data.bufnr
+        local review = event.data.argv[subcommand] == "review"
+        if review then
+          replace_hidden(nil)
+        end
         vim.keymap.set({ "n", "t" }, "<C-q>", "<cmd>CodexClose<cr>", { buffer = buf, desc = "Hide Codex" })
         local enter = vim.api.nvim_create_autocmd("WinEnter", {
           buffer = buf,
@@ -48,7 +61,18 @@ return {
           once = true,
           callback = function()
             vim.api.nvim_del_autocmd(enter)
-            vim.b[buf].codex_output = true
+            if vim.v.event.status == 0 and not review then
+              vim.schedule(function()
+                if vim.api.nvim_buf_is_valid(buf) then
+                  require("codex.window").hide_buffer_windows(buf)
+                  vim.api.nvim_buf_delete(buf, {})
+                end
+              end)
+              return
+            end
+            if #vim.fn.win_findbuf(buf) == 0 then
+              replace_hidden(buf)
+            end
             vim.bo[buf].bufhidden = "wipe"
             vim.keymap.set({ "n", "t" }, "<C-q>", function()
               vim.cmd(vim.fn.winnr("$") == 1 and "bwipeout" or "close")

@@ -5,7 +5,7 @@ vim.opt.rtp:append(plugins .. "snacks.nvim")
 
 vim.cmd.runtime("plugin/codex.lua")
 local spec = dofile("lua/plugin/codex-nvim.lua")
-spec.opts.cmd = { "sh", "-c", [[read -r reply && test "$reply" = /exit]] }
+spec.opts.cmd = { "sh", "-c", [[read -r reply && test "$reply" = /exit || { echo failed >&2; exit 1; }]] }
 spec.config(nil, spec.opts)
 
 local function open()
@@ -41,19 +41,36 @@ exit()
 assert(api.nvim_get_current_win() == win and api.nvim_get_current_buf() == dashboard, "expected the original dashboard")
 assert(vim.fn.winnr("$") == 1, "Codex left an empty split")
 
--- Hide the review before it finishes, then recover its output without starting a chat.
-vim.cmd.CodexReview()
-local output = api.nvim_get_current_buf()
-local channel = vim.bo.channel
-vim.cmd.CodexClose()
-vim.fn.chansend(channel, "/exit\n")
-assert(
-  vim.wait(2000, function()
-    return require("codex").status().bufnr == nil
-  end),
-  "Codex review did not finish"
-)
-assert(api.nvim_get_current_buf() == dashboard, "hidden review stole focus")
+local function finish(channel, input)
+  vim.fn.chansend(channel, input .. "\n")
+  assert(
+    vim.wait(2000, function()
+      return require("codex").status().bufnr == nil
+    end),
+    "Codex did not finish"
+  )
+end
+
+open()
+local failed = api.nvim_get_current_buf()
+finish(vim.bo.channel, "fail")
+assert(api.nvim_get_current_buf() == failed and vim.fn.search("failed", "w") > 0, "Codex error disappeared")
+api.nvim_feedkeys(vim.keycode("<C-q>"), "mx", false)
+assert(not api.nvim_buf_is_valid(failed), "failed terminal stayed open")
+
+local function hidden_review()
+  vim.cmd.CodexReview()
+  local output = api.nvim_get_current_buf()
+  local channel = vim.bo.channel
+  vim.cmd.CodexClose()
+  finish(channel, "/exit")
+  assert(api.nvim_get_current_buf() == dashboard, "hidden review stole focus")
+  return output
+end
+
+local previous = hidden_review()
+local output = hidden_review()
+assert(not api.nvim_buf_is_valid(previous), "stale hidden review was not removed")
 vim.cmd.CodexToggle()
 assert(api.nvim_get_current_buf() == output and vim.wo.winfixwidth, "hidden review was not restored")
 local review = api.nvim_get_current_win()
