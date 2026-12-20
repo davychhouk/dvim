@@ -5,7 +5,7 @@ vim.opt.rtp:append(plugins .. "snacks.nvim")
 
 vim.cmd.runtime("plugin/codex.lua")
 local spec = dofile("lua/plugin/codex-nvim.lua")
-spec.opts.cmd = { "sh", "-c", [[if test "$0" = review; then exit 0; fi; read -r reply && test "$reply" = /exit]] }
+spec.opts.cmd = { "sh", "-c", [[read -r reply && test "$reply" = /exit]] }
 spec.config(nil, spec.opts)
 
 local function open()
@@ -41,16 +41,22 @@ exit()
 assert(api.nvim_get_current_win() == win and api.nvim_get_current_buf() == dashboard, "expected the original dashboard")
 assert(vim.fn.winnr("$") == 1, "Codex left an empty split")
 
--- Review output remains visible after the job exits.
+-- Hide the review before it finishes, then recover its output without starting a chat.
 vim.cmd.CodexReview()
-local review = api.nvim_get_current_win()
 local output = api.nvim_get_current_buf()
+local channel = vim.bo.channel
+vim.cmd.CodexClose()
+vim.fn.chansend(channel, "/exit\n")
 assert(
   vim.wait(2000, function()
     return require("codex").status().bufnr == nil
   end),
   "Codex review did not finish"
 )
+assert(api.nvim_get_current_buf() == dashboard, "hidden review stole focus")
+vim.cmd.CodexToggle()
+assert(api.nvim_get_current_buf() == output and vim.wo.winfixwidth, "hidden review was not restored")
+local review = api.nvim_get_current_win()
 open()
 local chat = api.nvim_get_current_win()
 api.nvim_set_current_win(review)

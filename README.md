@@ -561,6 +561,7 @@ Auto-reopens when the last real buffer is closed.
 | `<leader>cxv` | Ask Codex to review uncommitted changes                  |
 
 Use `<C-s>` to submit a draft. `<C-q>` hides a running Codex session or closes completed review output.
+If a review finishes while hidden, use `<leader>cxx` or `:Codex` to read the output once no session is running.
 
 Before continuing, resuming, or starting a review, stop any running Codex session with `:CodexStop`. Hiding the pane keeps the session running.
 
