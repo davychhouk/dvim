@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-20
+
+### Changed
+
+- Switched to [nwiizo/codex.nvim](https://github.com/nwiizo/codex.nvim). The Codex toggle moved from `<leader>cx` to `<leader>cxx` ([#43](https://github.com/davychhouk/dvim/pull/43)).
+
+### Added
+
+- Codex keymaps for resuming sessions, sending selections and reviewing uncommitted changes. Reopen the panel to read hidden review output or errors ([#43](https://github.com/davychhouk/dvim/pull/43)).
+
 ## [1.0.1] - 2026-12-20
 
 ### Fixed
@@ -48,5 +58,6 @@ First tagged release.
 - claudecode.nvim no longer crashes on Markdown diffs ([#6](https://github.com/davychhouk/dvim/pull/6)).
 - neotest setup type annotation ([#11](https://github.com/davychhouk/dvim/pull/11)).
 
+[1.0.2]: https://github.com/davychhouk/dvim/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/davychhouk/dvim/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/davychhouk/dvim/releases/tag/v1.0.0
