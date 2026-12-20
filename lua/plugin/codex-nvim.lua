@@ -52,7 +52,9 @@ return {
       callback = function(event)
         local buf = event.data.bufnr
         local review = event.data.argv[subcommand] == "review"
-        replace_hidden(nil)
+        if review then
+          replace_hidden(nil)
+        end
         vim.keymap.set({ "n", "t" }, "<C-q>", "<cmd>CodexClose<cr>", { buffer = buf, desc = "Hide Codex" })
         local enter = vim.api.nvim_create_autocmd("WinEnter", {
           buffer = buf,
