@@ -5,7 +5,7 @@ vim.opt.rtp:append(plugins .. "snacks.nvim")
 
 vim.cmd.runtime("plugin/codex.lua")
 local spec = dofile("lua/plugin/codex-nvim.lua")
-spec.opts.cmd = { "sh", "-c", [[read -r reply && test "$reply" = /exit]] }
+spec.opts.cmd = { "sh", "-c", [[if test "$0" = review; then exit 0; fi; read -r reply && test "$reply" = /exit]] }
 spec.config(nil, spec.opts)
 
 local function open()
@@ -40,6 +40,26 @@ assert(api.nvim_get_current_buf() == terminal, "expected the same Codex session"
 exit()
 assert(api.nvim_get_current_win() == win and api.nvim_get_current_buf() == dashboard, "expected the original dashboard")
 assert(vim.fn.winnr("$") == 1, "Codex left an empty split")
+
+-- Review output remains visible after the job exits.
+vim.cmd.CodexReview()
+local review = api.nvim_get_current_win()
+local output = api.nvim_get_current_buf()
+assert(
+  vim.wait(2000, function()
+    return require("codex").status().bufnr == nil
+  end),
+  "Codex review did not finish"
+)
+open()
+local chat = api.nvim_get_current_win()
+api.nvim_set_current_win(review)
+api.nvim_feedkeys(vim.keycode("<C-q>"), "mx", false)
+assert(not api.nvim_win_is_valid(review), "completed review stayed open")
+assert(not api.nvim_buf_is_valid(output), "completed review buffer was not removed")
+assert(api.nvim_win_is_valid(chat), "closing the review hid the active Codex session")
+api.nvim_set_current_win(chat)
+exit()
 
 open()
 api.nvim_win_close(win, false)

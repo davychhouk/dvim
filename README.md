@@ -560,7 +560,9 @@ Auto-reopens when the last real buffer is closed.
 | `<leader>cxd` | View tracked Git changes                                 |
 | `<leader>cxv` | Ask Codex to review uncommitted changes                  |
 
-Use `<C-s>` to submit a draft. In the Codex terminal, `<C-q>` hides the pane and keeps the session running.
+Use `<C-s>` to submit a draft. `<C-q>` hides a running Codex session or closes completed review output.
+
+Before continuing, resuming, or starting a review, stop any running Codex session with `:CodexStop`. Hiding the pane keeps the session running.
 
 ### Neorg (`.norg` files)
 

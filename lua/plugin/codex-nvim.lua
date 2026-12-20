@@ -24,9 +24,20 @@ return {
       callback = function(event)
         local buf = event.data.bufnr
         vim.keymap.set({ "n", "t" }, "<C-q>", "<cmd>CodexClose<cr>", { buffer = buf, desc = "Hide Codex" })
-        vim.api.nvim_create_autocmd("WinEnter", {
+        local enter = vim.api.nvim_create_autocmd("WinEnter", {
           buffer = buf,
           command = "startinsert",
+        })
+        vim.api.nvim_create_autocmd("TermClose", {
+          buffer = buf,
+          once = true,
+          callback = function()
+            vim.api.nvim_del_autocmd(enter)
+            vim.bo[buf].bufhidden = "wipe"
+            vim.keymap.set({ "n", "t" }, "<C-q>", function()
+              vim.cmd(vim.fn.winnr("$") == 1 and "bwipeout" or "close")
+            end, { buffer = buf, desc = "Close Codex Output" })
+          end,
         })
       end,
     })
