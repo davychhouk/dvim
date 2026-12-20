@@ -13,6 +13,7 @@ return {
       -- code
       { "<leader>c", group = "code" },
       { "<leader>cc", group = "claude" },
+      { "<leader>cx", group = "codex", mode = { "n", "x" } },
 
       -- debug
       { "<leader>d", group = "debug" },
