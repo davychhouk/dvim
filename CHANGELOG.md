@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-20
+
+### Fixed
+
+- In a terminal, `<C-h/j/k/l>` stays in terminal mode when there is no window to move to ([#41](https://github.com/davychhouk/dvim/pull/41)).
+
+### Changed
+
+- Plugins updated ([#41](https://github.com/davychhouk/dvim/pull/41)).
+
 ## [1.0.0] - 2026-12-18
 
 First tagged release.
@@ -38,4 +48,5 @@ First tagged release.
 - claudecode.nvim no longer crashes on Markdown diffs ([#6](https://github.com/davychhouk/dvim/pull/6)).
 - neotest setup type annotation ([#11](https://github.com/davychhouk/dvim/pull/11)).
 
+[1.0.1]: https://github.com/davychhouk/dvim/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/davychhouk/dvim/releases/tag/v1.0.0
