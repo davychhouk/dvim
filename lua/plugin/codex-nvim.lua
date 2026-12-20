@@ -28,10 +28,6 @@ return {
     end
 
     vim.api.nvim_create_user_command("Codex", function(args)
-      if #args.fargs == 0 and hidden and vim.api.nvim_buf_is_valid(hidden) and not has_output() then
-        vim.api.nvim_buf_delete(hidden, {})
-        return
-      end
       if #args.fargs == 0 and has_output() and not codex.status().bufnr then
         local width = math.floor(vim.o.columns * opts.terminal.split_width_percentage)
         vim.api.nvim_open_win(hidden, true, { split = "right", win = -1, width = width })
@@ -84,7 +80,10 @@ return {
             end
             vim.bo[buf].bufhidden = "wipe"
             vim.keymap.set({ "n", "t" }, "<C-q>", function()
-              vim.cmd(vim.fn.winnr("$") == 1 and "bwipeout" or "close")
+              local splits = vim.tbl_filter(function(win)
+                return vim.api.nvim_win_get_config(win).relative == ""
+              end, vim.api.nvim_tabpage_list_wins(0))
+              vim.cmd(#splits == 1 and "bwipeout" or "close")
             end, { buffer = buf, desc = "Close Codex Output" })
           end,
         })
