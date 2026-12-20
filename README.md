@@ -1,6 +1,6 @@
 # dvim
 
-A Customized Neovim config (Nvim + Snacks.nvim + lazy.nvim).
+A Neovim configuration built with Snacks.nvim and lazy.nvim.
 
 Background and motivation: [My Neovim Journey](https://davychhouk.cc/blog/my-neovim-journey).
 
@@ -14,13 +14,16 @@ Clone into your Neovim config directory:
 git clone https://github.com/davychhouk/dvim ~/.config/nvim
 ```
 
-Or as a Nix flake input (consumed by [nixdots](https://github.com/davychhouk/nixdots) / [macdots](https://github.com/davychhouk/macdots)):
+Or use the repository as a source input in a Nix flake (consumed by [nixdots](https://github.com/davychhouk/nixdots) / [macdots](https://github.com/davychhouk/macdots)):
 
 ```nix
-inputs.dvim.url = "github:davychhouk/dvim";
+inputs.dvim = {
+  url = "github:davychhouk/dvim";
+  flake = false;
+};
 ```
 
-On first launch, lazy.nvim auto-installs all plugins and treesitter parsers. Mason auto-installs LSP servers, formatters, and linters; DAP adapters install the first time the debugger loads.
+On first launch, lazy.nvim installs the plugins and nvim-treesitter installs the configured parsers. Run `:checkhealth` to check for missing tools.
 
 ## Requirements
 
@@ -44,7 +47,8 @@ On first launch, lazy.nvim auto-installs all plugins and treesitter parsers. Mas
 | [delta](https://github.com/dandavison/delta)        | deltaview.nvim diff rendering                                   |
 | Node.js                                             | prettierd / ts_ls and other JS-based mason tools                |
 | [uv](https://github.com/astral-sh/uv)               | Python DAP (`dap-python` launches debugpy via `uv run`)         |
-| [Codex CLI](https://github.com/openai/codex)        | Codex.nvim terminal integration                                 |
+| Claude Code CLI                                     | Claude Code integration (`claude` on your PATH)                 |
+| [Codex CLI](https://github.com/openai/codex)        | Codex integration (`codex` on your PATH)                        |
 | Rust toolchain                                      | `rust-analyzer`, `rustfmt`, `cargo`, and related Rust tooling   |
 | tmux                                                | vim-tmux-navigator pane switching                               |
 | [nixd](https://github.com/nix-community/nixd)       | Nix LSP (enabled in lspconfig, not in mason — install manually) |
@@ -54,7 +58,7 @@ On first launch, lazy.nvim auto-installs all plugins and treesitter parsers. Mas
 
 ### Auto-installed via Mason
 
-LSP servers, formatters, and linters install on first launch; DAP adapters install the first time the debugger loads — no manual setup needed.
+Mason installs the configured language servers, formatters, and linters on first launch. Debug adapters install when nvim-dap first loads.
 
 | Type       | Tools                                                                                                                                                  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -63,7 +67,7 @@ LSP servers, formatters, and linters install on first launch; DAP adapters insta
 | Linters    | `oxlint`, `ruff`, `selene`, `shellcheck`, `statix`                                                                                                     |
 | DAP        | `codelldb`, `delve`, `js-debug-adapter`                                                                                                                |
 
-Every Mason-installed server is enabled automatically, including tools that ship an LSP mode (`ruff`, `oxlint`, `oxfmt`, `stylua`).
+mason-lspconfig automatically enables supported servers installed through Mason. nvim-lint runs `selene` on Lua files and `statix` on Nix files.
 
 ## Structure
 
@@ -150,9 +154,9 @@ snippets/                 filetype snippet files (LuaSnip)
 
 | Plugin                                                                | Description                          |
 | --------------------------------------------------------------------- | ------------------------------------ |
-| [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) | Syntax highlighting and text objects |
+| [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) | Syntax highlighting and indentation  |
 
-The [ghostty](https://github.com/bezhermoso/tree-sitter-ghostty) and [tmux](https://github.com/Freed-Wu/tree-sitter-tmux) config grammars aren't in the parser registry, so they're registered as custom parsers and built on `:TSUpdate` — no separate plugin.
+The [ghostty](https://github.com/bezhermoso/tree-sitter-ghostty) and [tmux](https://github.com/Freed-Wu/tree-sitter-tmux) grammars are registered as custom parsers during `TSUpdate`. The configuration also requests both parsers at startup.
 
 ### Testing
 
@@ -163,7 +167,7 @@ The [ghostty](https://github.com/bezhermoso/tree-sitter-ghostty) and [tmux](http
 | [neotest-python](https://github.com/nvim-neotest/neotest-python)   | Python adapter (pytest / unittest)                         |
 | [neotest-vitest](https://github.com/marilari88/neotest-vitest)     | JS/TS adapter (Vitest)                                     |
 
-Rust tests run through rustaceanvim's built-in neotest adapter (no extra plugin). Each adapter needs its test tool available in the project (`go`, `pytest`, `vitest`, `cargo`).
+Rust tests use rustaceanvim’s built-in neotest adapter. Make sure the project has the relevant test runner available, such as `go test`, Python’s `unittest` or `pytest`, Vitest, or `cargo test`.
 
 ### AI
 
@@ -306,7 +310,7 @@ Auto-reopens when the last real buffer is closed.
 | `zM` | Close all folds                             |
 | `zK` | Peek folded lines (falls back to LSP hover) |
 
-### Surround / Align (mini)
+### Editing (mini)
 
 | Key           | Action                             |
 | ------------- | ---------------------------------- |
@@ -315,10 +319,12 @@ Auto-reopens when the last real buffer is closed.
 | `gsr`         | Replace surrounding                |
 | `gsf` / `gsF` | Find surrounding (right / left)    |
 | `gsh`         | Highlight surrounding              |
-| `gsn`         | Update surrounding n lines         |
+| `gS`          | Split or join arguments (n + x)    |
 | `ga` / `gA`   | Align / align with preview (n + x) |
 
-### Treesitter Selection (normal buffers)
+Use `Alt-h`, `Alt-j`, `Alt-k`, or `Alt-l` to move the current line or visual selection left, down, up, or right.
+
+### Treesitter Selection (normal buffers with a parser)
 
 | Key    | Action                                          |
 | ------ | ----------------------------------------------- |
@@ -403,7 +409,7 @@ Auto-reopens when the last real buffer is closed.
 
 ### LSP
 
-**Navigation (via snacks picker):**
+**LSP navigation and jump history**
 
 | Key                    | Action                                           |
 | ---------------------- | ------------------------------------------------ |
@@ -524,7 +530,7 @@ Auto-reopens when the last real buffer is closed.
 
 | Key                | Action                                                                                |
 | ------------------ | ------------------------------------------------------------------------------------- |
-| `<leader>cr<case>` | Coerce identifier case (e.g. `crc` camel, `crs` snake, `crk` kebab) — normal + visual |
+| `<leader>cr<case>` | Change case in normal or visual mode (`c` for camel, `s` for snake, `k` for kebab)    |
 
 ### AI
 
@@ -548,10 +554,10 @@ Auto-reopens when the last real buffer is closed.
 
 | Key           | Action                                                   |
 | ------------- | -------------------------------------------------------- |
-| `<leader>cxx` | Toggle Codex (normal or terminal)                         |
+| `<leader>cxx` | Toggle Codex (normal or terminal)                        |
 | `<leader>cxC` | Continue the latest session                              |
 | `<leader>cxr` | Pick a session to resume                                 |
-| `<leader>cxf` | Focus Codex                                              |
+| `<leader>cxf` | Start or focus Codex, or hide it if already focused      |
 | `<leader>cxp` | Enter a prompt                                           |
 | `<leader>cxa` | Draft a question about the current file or selection     |
 | `<leader>cxe` | Draft an edit request for the selection (visual)         |
@@ -560,12 +566,14 @@ Auto-reopens when the last real buffer is closed.
 | `<leader>cxd` | View tracked Git changes                                 |
 | `<leader>cxv` | Ask Codex to review uncommitted changes                  |
 
-Use `<C-s>` to submit a draft. `<C-q>` hides a running Codex session or closes completed review output.
-If a review finishes while hidden, use `<leader>cxx` or `:Codex` to read the output once no session is running.
+- In an Ask or Edit draft, press `<C-s>` to submit.
+- In the Codex pane, `<C-q>` hides a running session or closes completed review output.
+- If a hidden review finishes, use `<leader>cxx`, `:Codex`, or `:CodexToggle` to read it. A running session takes priority.
+- Before continuing, resuming, or starting a review, stop any running session with `:CodexStop`. Hiding the pane keeps the session running.
 
-Before continuing, resuming, or starting a review, stop any running Codex session with `:CodexStop`. Hiding the pane keeps the session running.
+### Neorg
 
-### Neorg (`.norg` files)
+The notes workspace is the `neorg` folder in your Dropbox directory, defaulting to `~/Dropbox/neorg`. The `<leader>n` shortcuts work globally. The remaining shortcuts apply in `.norg` files.
 
 | Key                                    | Action                                                                   |
 | -------------------------------------- | ------------------------------------------------------------------------ |
