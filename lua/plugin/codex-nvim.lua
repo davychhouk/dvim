@@ -15,7 +15,7 @@ return {
     local codex = require("codex")
     codex.setup(opts)
     local subcommand = #require("codex.config").get().cmd + 1
-    local hidden
+    local hidden, stopping
     local function has_output()
       return hidden and vim.api.nvim_buf_is_valid(hidden) and #vim.fn.win_findbuf(hidden) == 0
     end
@@ -28,6 +28,10 @@ return {
     end
 
     vim.api.nvim_create_user_command("Codex", function(args)
+      if #args.fargs == 0 and hidden and vim.api.nvim_buf_is_valid(hidden) and not has_output() then
+        vim.api.nvim_buf_delete(hidden, {})
+        return
+      end
       if #args.fargs == 0 and has_output() and not codex.status().bufnr then
         local width = math.floor(vim.o.columns * opts.terminal.split_width_percentage)
         vim.api.nvim_open_win(hidden, true, { split = "right", win = -1, width = width })
@@ -37,6 +41,10 @@ return {
       codex.toggle(args.fargs)
     end, { nargs = "*", desc = "Toggle Codex or restore hidden output" })
     vim.api.nvim_create_user_command("CodexToggle", "Codex", {})
+    vim.api.nvim_create_user_command("CodexStop", function()
+      stopping = codex.status().bufnr
+      codex.stop()
+    end, { desc = "Stop Codex session" })
     vim.api.nvim_create_autocmd("User", {
       pattern = { "CodexStarted", "CodexOpened" },
       callback = function(event)
@@ -48,9 +56,7 @@ return {
       callback = function(event)
         local buf = event.data.bufnr
         local review = event.data.argv[subcommand] == "review"
-        if review then
-          replace_hidden(nil)
-        end
+        replace_hidden(nil)
         vim.keymap.set({ "n", "t" }, "<C-q>", "<cmd>CodexClose<cr>", { buffer = buf, desc = "Hide Codex" })
         local enter = vim.api.nvim_create_autocmd("WinEnter", {
           buffer = buf,
@@ -61,7 +67,7 @@ return {
           once = true,
           callback = function()
             vim.api.nvim_del_autocmd(enter)
-            if vim.v.event.status == 0 and not review then
+            if stopping == buf or (vim.v.event.status == 0 and not review) then
               vim.schedule(function()
                 if vim.api.nvim_buf_is_valid(buf) then
                   require("codex.window").hide_buffer_windows(buf)
@@ -72,6 +78,9 @@ return {
             end
             if #vim.fn.win_findbuf(buf) == 0 then
               replace_hidden(buf)
+            end
+            if vim.api.nvim_get_current_buf() == buf then
+              vim.cmd.stopinsert()
             end
             vim.bo[buf].bufhidden = "wipe"
             vim.keymap.set({ "n", "t" }, "<C-q>", function()
