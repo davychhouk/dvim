@@ -7,3 +7,5 @@ docs/
 .direnv/
 
 nvim.log
+
+lazy-lock.json

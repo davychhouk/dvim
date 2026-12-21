@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - MIT license ([#44](https://github.com/davychhouk/dvim/pull/44)).
 
+### Changed
+
+- `lazy-lock.json` is no longer tracked ([#44](https://github.com/davychhouk/dvim/pull/44)).
+
 ## [1.0.2] - 2026-12-20
 
 ### Changed
