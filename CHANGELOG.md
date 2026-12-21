@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.3] - 2026-12-21
+
+### Added
+
+- MIT license ([#44](https://github.com/davychhouk/dvim/pull/44)).
+
+### Changed
+
+- `lazy-lock.json` is no longer tracked ([#44](https://github.com/davychhouk/dvim/pull/44)).
+
 ## [1.0.2] - 2026-12-20
 
 ### Changed
@@ -58,6 +68,7 @@ First tagged release.
 - claudecode.nvim no longer crashes on Markdown diffs ([#6](https://github.com/davychhouk/dvim/pull/6)).
 - neotest setup type annotation ([#11](https://github.com/davychhouk/dvim/pull/11)).
 
+[1.0.3]: https://github.com/davychhouk/dvim/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/davychhouk/dvim/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/davychhouk/dvim/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/davychhouk/dvim/releases/tag/v1.0.0
