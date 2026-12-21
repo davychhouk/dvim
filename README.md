@@ -592,4 +592,8 @@ The notes workspace is the `neorg` folder in your Dropbox directory, defaulting 
 
 ## Support
 
-If you read this far, please consider starring the repo ⭐
+If you read this far, please consider starring the repo ⭐.
+
+## License
+
+[MIT](LICENSE)
