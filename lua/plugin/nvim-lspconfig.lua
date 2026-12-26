@@ -117,7 +117,8 @@ return {
     lsp.enable({ "kdl_lsp", "nixd" })
 
     vim.keymap.set("n", "<leader>cb", function()
-      local clients = lsp.get_clients({ name = "codebook", bufnr = 0 })
+      -- A second toggle can arrive before the server finishes initializing.
+      local clients = lsp.get_clients({ name = "codebook", bufnr = 0, _uninitialized = true })
       if #clients > 0 then
         for _, client in ipairs(clients) do
           lsp.buf_detach_client(0, client.id)
