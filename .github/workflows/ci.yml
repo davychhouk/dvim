@@ -41,12 +41,14 @@ jobs:
           path: |
             ~/.local/share/nvim/lazy
             ~/.local/share/nvim/site
-          key: nvim-${{ hashFiles('lazy-lock.json', 'lua/plugin/nvim-treesitter.lua') }}
+          key: nvim-${{ hashFiles('lua/core/lazy.lua', 'lua/plugin/*.lua') }}
       - name: install plugins
         run: |
           mkdir -p ~/.config && ln -s "$PWD" ~/.config/nvim
-          nvim --headless '+Lazy! restore' +qa
+          nvim --headless '+Lazy! install' +qa
       - name: startup check
         run: nvim --headless --cmd 'luafile .github/startup-check.lua'
+      - name: Editing and health checks
+        run: nvim -l .github/config-check.lua
       - name: Codex exit and reopen
         run: nvim -l .github/codex-exit.lua

@@ -23,7 +23,7 @@ inputs.dvim = {
 };
 ```
 
-On first launch, lazy.nvim installs the plugins and nvim-treesitter installs the configured parsers. Run `:checkhealth` to check for missing tools.
+On first launch, lazy.nvim installs the plugins and nvim-treesitter installs the configured parsers. Run `:checkhealth dvim` to check required tools and see which optional integrations are available. Use `:checkhealth` for the full plugin report.
 
 ## Requirements
 
@@ -74,6 +74,7 @@ mason-lspconfig automatically enables supported servers installed through Mason.
 ```
 init.lua                  entry point — sets leader, bootstraps lazy, schedules mappings
 lua/
+  dvim/health.lua         environment checks for :checkhealth dvim
   core/
     lazy.lua              lazy.nvim bootstrap + disabled built-ins
     options.lua           vim options, filetype registrations, diagnostics config
@@ -434,7 +435,7 @@ Use `Alt-h`, `Alt-j`, `Alt-k`, or `Alt-l` to move the current line or visual sel
 | `<leader>di` | Show line diagnostics (float)           |
 | `[d` / `]d`  | Prev / next diagnostic                  |
 | `<leader>rs` | Restart LSP                             |
-| `<leader>cb` | Toggle codebook LSP (spell checker)     |
+| `<leader>cb` | Toggle Codebook for the current buffer  |
 
 `K` and `[d` / `]d` are Neovim built-ins. `<leader>ca`, `<leader>rn`, and `<leader>rs` are buffer-local, set on LSP attach; the rest are global.
 
