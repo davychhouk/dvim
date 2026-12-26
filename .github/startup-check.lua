@@ -32,6 +32,12 @@ local function finish()
   if vim.v.errmsg ~= "" then
     table.insert(errors, vim.v.errmsg)
   end
+  -- `Lazy! install` exits 0 even when a clone fails; _.installed also rejects partial clones.
+  for _, plugin in ipairs(require("lazy").plugins()) do
+    if not plugin._.installed then
+      table.insert(errors, "plugin not installed: " .. plugin.name)
+    end
+  end
   if #errors > 0 then
     print("startup errors:\n" .. table.concat(errors, "\n") .. "\n")
     vim.cmd.cquit()

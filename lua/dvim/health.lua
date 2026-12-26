@@ -11,12 +11,20 @@ function M.check()
 
   for tool, purpose in
     vim.spairs({
+      -- The neorg build calls cc and c++ by name.
+      cc = "parser builds",
+      ["c++"] = "parser builds",
+      curl = "parser and Mason downloads",
+      -- Debian and Ubuntu ship fd as fdfind; the picker accepts both.
+      [vim.fn.executable("fdfind") == 1 and "fdfind" or "fd"] = "file finder",
       git = "plugin installation",
-      rg = "grep picker",
-      fd = "file finder",
+      gzip = "Mason downloads",
       lazygit = "Git UI",
-      ["tree-sitter"] = "parser compilation",
       make = "native plugin builds",
+      rg = "grep picker",
+      tar = "parser and Mason downloads",
+      ["tree-sitter"] = "parser compilation",
+      unzip = "Mason downloads",
     })
   do
     local path = vim.fn.exepath(tool)
@@ -25,17 +33,6 @@ function M.check()
     else
       health.ok(path)
     end
-  end
-
-  local has_compiler = false
-  for _, cmd in ipairs({ "cc", "gcc", "clang", "cl", "zig" }) do
-    if vim.fn.executable(cmd) == 1 then
-      has_compiler = true
-      break
-    end
-  end
-  if not has_compiler then
-    health.error("Install a C compiler for native plugin and parser builds")
   end
 
   health.start("Optional integrations")
@@ -51,6 +48,7 @@ function M.check()
       nixd = "Nix language server",
       nixfmt = "Nix formatting",
       node = "JavaScript tooling",
+      ["rust-analyzer"] = "Rust language server",
       tmux = "pane navigation",
       uv = "Python debugging",
     })
