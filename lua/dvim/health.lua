@@ -27,11 +27,14 @@ function M.check()
     end
   end
 
-  if
-    not vim.iter({ "cc", "gcc", "clang", "cl", "zig" }):any(function(cmd)
-      return vim.fn.executable(cmd) == 1
-    end)
-  then
+  local has_compiler = false
+  for _, cmd in ipairs({ "cc", "gcc", "clang", "cl", "zig" }) do
+    if vim.fn.executable(cmd) == 1 then
+      has_compiler = true
+      break
+    end
+  end
+  if not has_compiler then
     health.error("Install a C compiler for native plugin and parser builds")
   end
 
