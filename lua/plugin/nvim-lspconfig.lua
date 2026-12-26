@@ -116,23 +116,39 @@ return {
     -- Not in mason. kdl-lsp: cargo install --git https://github.com/kdl-org/kdl-rs kdl-lsp
     lsp.enable({ "kdl_lsp", "nixd" })
 
-    -- Toggle codebook LSP
+    local codebook = {
+      name = "codebook",
+      cmd = { "codebook-lsp", "serve" },
+      handlers = {
+        -- Results still in flight after a detach would otherwise stick to the buffer.
+        ["textDocument/publishDiagnostics"] = function(err, params, ctx)
+          local client = lsp.get_client_by_id(ctx.client_id)
+          for buf in pairs(client and client.attached_buffers or {}) do
+            -- Resolving the URI to a buffer would recreate deleted ones.
+            if lsp.util.make_text_document_params(buf).uri == params.uri then
+              return lsp.diagnostic.on_publish_diagnostics(err, params, ctx)
+            end
+          end
+        end,
+      },
+    }
     vim.keymap.set("n", "<leader>cb", function()
-      local clients = vim.lsp.get_clients({ name = "codebook" })
+      -- A second toggle can arrive before the server finishes initializing.
+      local clients = lsp.get_clients({ name = "codebook", bufnr = 0, _uninitialized = true })
       if #clients > 0 then
         for _, client in ipairs(clients) do
-          for bufnr in pairs(client.attached_buffers) do
-            vim.lsp.buf_detach_client(bufnr, client.id)
-            vim.diagnostic.reset(vim.lsp.diagnostic.get_namespace(client.id), bufnr)
+          lsp.buf_detach_client(0, client.id)
+          if not next(client.attached_buffers) then
+            client:stop()
           end
-          client:stop()
         end
-        vim.notify("codebook disabled")
-      else
-        vim.lsp.start({ name = "codebook", cmd = { "codebook-lsp", "serve" }, root_dir = vim.fn.getcwd() })
-        vim.notify("codebook enabled")
+        vim.notify("Codebook disabled for this buffer")
+      elseif vim.fn.executable("codebook-lsp") == 0 then
+        vim.notify("Install codebook-lsp to enable spell checking", vim.log.levels.WARN)
+      elseif lsp.start(vim.tbl_extend("force", codebook, { root_dir = vim.fn.getcwd() })) then
+        vim.notify("Codebook enabled for this buffer")
       end
-    end, { desc = "Toggle codebook LSP" })
+    end, { desc = "Toggle Codebook for this buffer" })
 
     -- Mappings
     local autocmd = vim.api.nvim_create_autocmd

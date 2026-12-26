@@ -112,7 +112,7 @@ return {
         local indents = ts_ok and vim.treesitter.query.get(lang, "indents")
         local ts_indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
         -- yaml's TS indent query mis-indents lists/mappings; keep GetYAMLIndent.
-        if indents and vim.bo[ev.buf].filetype ~= "yaml" then
+        if indents and lang ~= "yaml" then
           vim.bo[ev.buf].indentexpr = ts_indentexpr
         elseif vim.bo[ev.buf].indentexpr == ts_indentexpr then
           -- Drop a stale value left by a previous filetype on this buffer.
