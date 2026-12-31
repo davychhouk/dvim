@@ -221,15 +221,15 @@ Rust tests use rustaceanvim’s built-in neotest adapter. Make sure the project 
 
 Custom ASCII "DVIM" banner with a quick-action menu:
 
-| Key | Action      |
-| --- | ----------- |
-| `c` | Claude Code |
-| `x` | Codex       |
-| `f` | Find file   |
-| `e` | Explorer    |
-| `l` | Lazy        |
-| `m` | Mason       |
-| `q` | Quit        |
+| Key | Action   |
+| --- | -------- |
+| `c` | Claude   |
+| `x` | Codex    |
+| `f` | Find     |
+| `e` | Explorer |
+| `l` | Lazy     |
+| `m` | Mason    |
+| `q` | Quit     |
 
 Auto-reopens when the last real buffer is closed.
 
