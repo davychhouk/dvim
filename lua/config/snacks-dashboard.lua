@@ -148,10 +148,10 @@ return {
   preset = {
 		-- stylua: ignore start
 		keys = {
-      { icon = icons.claude.CLAUDE,       key = "c", desc = "Claude Code",  action = ":ClaudeCode" },
+      { icon = icons.claude.CLAUDE,       key = "c", desc = "Claude",       action = ":ClaudeCode" },
       { icon = icons.codex.CODEX,          key = "x", desc = "Codex",        action = ":Codex" },
       { icon = icons.snacks.EXPLORER,     key = "e", desc = "Explorer",     action = function() Snacks.explorer(require("config.snacks-explorer")) end },
-			{ icon = icons.snacks.FIND_FILE,    key = "f", desc = "Find File",    action = function() Snacks.dashboard.pick("files") end },
+			{ icon = icons.snacks.FIND_FILE,    key = "f", desc = "Find",         action = function() Snacks.dashboard.pick("files") end },
       { icon = icons.snacks.LAZY,         key = "l", desc = "Lazy",         action = ":Lazy" },
 			{ icon = icons.mason.MASON,         key = "m", desc = "Mason",        action = ":Mason" },
 			{ icon = icons.snacks.QUIT,         key = "q", desc = "Quit",         action = ":qa" },
