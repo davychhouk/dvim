@@ -79,6 +79,9 @@ assert(
 
 require("snacks")
 local picked = { bin .. "/a b.txt", bin .. "/$HOME.tsx" }
+for _, path in ipairs(picked) do
+  vim.fn.writefile({ "saved" }, path)
+end
 vim.fn.writefile({ "#!/bin/sh", '[ -z "$PICKED" ] || printf "%s\\n" "$PICKED" > "$2"' }, bin .. "/yazi")
 vim.fn.setfperm(bin .. "/yazi", "rwxr-xr-x")
 local function yazi(paths)
@@ -86,6 +89,9 @@ local function yazi(paths)
   local wins = #vim.api.nvim_list_wins()
   require("util.yazi")()
   assert(#vim.api.nvim_list_wins() > wins, "Yazi did not open a float")
+  for _, key in ipairs({ "<C-h>", "<C-j>", "<C-k>", "<C-l>" }) do
+    assert(vim.fn.maparg(key, "t", false, true).buffer == 1, key .. " would leave the yazi float")
+  end
   assert(
     vim.wait(2000, function()
       return #vim.api.nvim_list_wins() == wins
@@ -103,6 +109,14 @@ end
 local current = vim.api.nvim_get_current_buf()
 yazi({})
 assert(vim.api.nvim_get_current_buf() == current, "Quitting yazi changed the buffer")
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { "unsaved" })
+yazi({ picked[2] })
+assert(vim.bo.modified and vim.fn.getline(1) == "unsaved", "Picking the current file dropped unsaved changes")
+vim.cmd.copen()
+yazi({ picked[1] })
+assert(vim.fn.getqflist({ winid = 0 }).winid ~= 0, "Yazi pick replaced the quickfix list")
+assert(vim.fn.expand("%:t") == vim.fs.basename(picked[1]), "Yazi pick did not open from quickfix")
+vim.cmd.cclose()
 
 local bootstrap = vim
   .system({ vim.v.progpath, "--headless", "-i", "NONE", "-u", "lua/core/lazy.lua", "+qa" }, {
