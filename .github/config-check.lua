@@ -89,12 +89,13 @@ local function yazi(paths)
   local wins = #vim.api.nvim_list_wins()
   require("util.yazi")()
   assert(#vim.api.nvim_list_wins() > wins, "Yazi did not open a float")
+  local float = vim.api.nvim_get_current_win()
   for _, key in ipairs({ "<C-h>", "<C-j>", "<C-k>", "<C-l>" }) do
     assert(vim.fn.maparg(key, "t", false, true).buffer == 1, key .. " would leave the yazi float")
   end
   assert(
     vim.wait(2000, function()
-      return #vim.api.nvim_list_wins() == wins
+      return not vim.api.nvim_win_is_valid(float)
     end),
     "Yazi float stayed open"
   )
@@ -116,7 +117,15 @@ vim.cmd.copen()
 yazi({ picked[1] })
 assert(vim.fn.getqflist({ winid = 0 }).winid ~= 0, "Yazi pick replaced the quickfix list")
 assert(vim.fn.expand("%:t") == vim.fs.basename(picked[1]), "Yazi pick did not open from quickfix")
-vim.cmd.cclose()
+for _, open in ipairs({ "copen", "terminal sleep 10" }) do
+  vim.cmd(open)
+  vim.cmd.only()
+  local buf = vim.api.nvim_get_current_buf()
+  yazi({ picked[2] })
+  assert(#vim.fn.win_findbuf(buf) == 1, "Yazi pick replaced the only window: " .. open)
+  assert(vim.fn.expand("%:t") == vim.fs.basename(picked[2]), "Yazi pick did not open beside: " .. open)
+  vim.api.nvim_buf_delete(buf, { force = true })
+end
 
 local bootstrap = vim
   .system({ vim.v.progpath, "--headless", "-i", "NONE", "-u", "lua/core/lazy.lua", "+qa" }, {

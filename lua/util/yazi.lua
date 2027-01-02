@@ -21,12 +21,17 @@ return function()
       -- yazi only writes the chooser file when something was picked.
       local ok, picked = pcall(vim.fn.readfile, chooser)
       os.remove(chooser)
-      -- Open picks in a file window, not over the quickfix list or a terminal.
+      -- Open picks in a file window or the dashboard, never over the quickfix list or a terminal.
       if ok and vim.bo.buftype ~= "" then
         local target = vim.iter(vim.api.nvim_tabpage_list_wins(0)):find(function(w)
-          return vim.bo[vim.api.nvim_win_get_buf(w)].buftype == ""
+          local bo = vim.bo[vim.api.nvim_win_get_buf(w)]
+          return bo.buftype == "" or bo.filetype == "snacks_dashboard"
         end)
-        vim.api.nvim_set_current_win(target or 0)
+        if target then
+          vim.api.nvim_set_current_win(target)
+        else
+          vim.cmd.split()
+        end
       end
       for _, path in ipairs(ok and picked or {}) do
         -- :edit on the current file would reload it and drop unsaved changes.
