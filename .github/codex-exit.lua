@@ -40,6 +40,17 @@ api.nvim_set_current_win(win)
 api.nvim_set_current_win(pane)
 vim.wait(10)
 assert(vim.wo.winbar == "Review actions", "Codex replaced custom winbar actions")
+-- Like which-key, process the scheduled refresh inside a non-nested autocmd.
+api.nvim_create_autocmd("ModeChanged", {
+  buffer = terminal,
+  once = true,
+  callback = function()
+    vim.wait(10)
+  end,
+})
+api.nvim_exec_autocmds("ModeChanged", { buffer = terminal })
+vim.wait(10)
+assert(vim.wo.winbar == "Review actions", "Codex hint survived a blocking ModeChanged handler")
 vim.wo.winbar = ""
 assert(vim.fn.maparg("<C-q>", "t") ~= "", "missing Codex hide mapping")
 vim.cmd.CodexToggle()
