@@ -12,6 +12,8 @@ local function open()
   vim.cmd.Codex()
   assert(vim.b.codex_nvim_terminal and vim.bo.buftype == "terminal", "expected a Codex terminal")
   assert(vim.wo.winfixwidth, "expected a fixed-width Codex pane")
+  vim.wait(10)
+  assert(vim.wo.winbar == "", "expected no Codex input hint")
 end
 
 local function exit()

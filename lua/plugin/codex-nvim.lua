@@ -14,6 +14,14 @@ return {
   config = function(_, opts)
     local codex = require("codex")
     codex.setup(opts)
+    vim.api.nvim_create_autocmd("OptionSet", {
+      pattern = "winbar",
+      callback = function()
+        if vim.b.codex_nvim_terminal and vim.wo.winbar:find("codex.terminal", 1, true) then
+          vim.wo.winbar = ""
+        end
+      end,
+    })
     local subcommand = #require("codex.config").get().cmd + 1
     local hidden, stopping
     local function has_output()
