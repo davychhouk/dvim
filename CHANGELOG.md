@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - `<leader>fy` opens yazi in a float to browse and pick files ([#49](https://github.com/davychhouk/dvim/pull/49)).
 
+### Fixed
+
+- The Codex pane no longer shows the terminal input hint ([#51](https://github.com/davychhouk/dvim/pull/51)).
+
 ## [1.0.4] - 2026-12-26
 
 ### Added
