@@ -34,6 +34,13 @@ require("snacks").dashboard.open({ win = win, sections = { { text = "DVIM" } } }
 local dashboard = api.nvim_get_current_buf()
 open()
 local terminal = api.nvim_get_current_buf()
+local pane = api.nvim_get_current_win()
+vim.wo.winbar = "Review actions"
+api.nvim_set_current_win(win)
+api.nvim_set_current_win(pane)
+vim.wait(10)
+assert(vim.wo.winbar == "Review actions", "Codex replaced custom winbar actions")
+vim.wo.winbar = ""
 assert(vim.fn.maparg("<C-q>", "t") ~= "", "missing Codex hide mapping")
 vim.cmd.CodexToggle()
 assert(api.nvim_get_current_buf() == dashboard, "expected toggle to hide Codex")

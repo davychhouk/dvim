@@ -14,11 +14,12 @@ return {
   config = function(_, opts)
     local codex = require("codex")
     codex.setup(opts)
+    local input_hint = "%{%v:lua.require('codex.terminal')._input_hint()%}"
     vim.api.nvim_create_autocmd("OptionSet", {
       pattern = "winbar",
       callback = function()
-        if vim.b.codex_nvim_terminal and vim.wo.winbar:find("codex.terminal", 1, true) then
-          vim.wo.winbar = ""
+        if vim.b.codex_nvim_terminal and vim.startswith(vim.wo.winbar, input_hint) then
+          vim.wo.winbar = vim.v.option_old
         end
       end,
     })
