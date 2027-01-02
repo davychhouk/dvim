@@ -51,6 +51,7 @@ function M.check()
       ["rust-analyzer"] = "Rust language server",
       tmux = "pane navigation",
       uv = "Python debugging",
+      yazi = "file browser",
     })
   do
     local path = vim.fn.exepath(tool)

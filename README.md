@@ -52,6 +52,7 @@ On first launch, lazy.nvim installs the plugins and nvim-treesitter installs the
 | [Codex CLI](https://github.com/openai/codex)        | Codex integration (`codex` on your PATH)                        |
 | Rust toolchain                                      | `rust-analyzer`, `rustfmt`, `cargo`, and related Rust tooling   |
 | tmux                                                | vim-tmux-navigator pane switching                               |
+| [yazi](https://github.com/sxyazi/yazi)              | File browser (`<leader>fy`)                                     |
 | [nixd](https://github.com/nix-community/nixd)       | Nix LSP (enabled in lspconfig, not in mason — install manually) |
 | [nixfmt](https://github.com/NixOS/nixfmt)           | Nix formatter used by nixd (manual install)                     |
 | [codebook-lsp](https://github.com/blopker/codebook) | Spell-check LSP toggled by `<leader>cb` (manual install)        |
@@ -358,6 +359,7 @@ Use `Alt-h`, `Alt-j`, `Alt-k`, or `Alt-l` to move the current line or visual sel
 | `<leader>fp`      | Projects                     |
 | `<leader>ft`      | TODO comments                |
 | `<leader>fc`      | Find config file             |
+| `<leader>fy`      | Browse files with yazi       |
 | `<leader>sg`      | Grep                         |
 | `<leader>sw`      | Grep word / visual selection |
 | `<leader>sb`      | Buffer lines                 |

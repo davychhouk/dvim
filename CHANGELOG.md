@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.5] - 2027-01-02
+
+### Added
+
+- `<leader>fy` opens yazi in a float to browse and pick files ([#49](https://github.com/davychhouk/dvim/pull/49)).
+
+### Fixed
+
+- The Codex pane no longer shows the terminal input hint ([#51](https://github.com/davychhouk/dvim/pull/51)).
+
 ## [1.0.4] - 2026-12-26
 
 ### Added
@@ -83,6 +93,7 @@ First tagged release.
 - claudecode.nvim no longer crashes on Markdown diffs ([#6](https://github.com/davychhouk/dvim/pull/6)).
 - neotest setup type annotation ([#11](https://github.com/davychhouk/dvim/pull/11)).
 
+[1.0.5]: https://github.com/davychhouk/dvim/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/davychhouk/dvim/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/davychhouk/dvim/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/davychhouk/dvim/compare/v1.0.1...v1.0.2
