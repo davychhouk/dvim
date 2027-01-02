@@ -14,6 +14,22 @@ return {
   config = function(_, opts)
     local codex = require("codex")
     codex.setup(opts)
+    local input_hint = "%{%v:lua.require('codex.terminal')._input_hint()%}"
+    local function clear_hint(win)
+      local bar = vim.wo[win].winbar
+      if vim.startswith(bar, input_hint) then
+        local rest = bar:sub(#input_hint + 1)
+        vim.wo[win].winbar = vim.startswith(rest, " %<") and rest:sub(4) or rest
+      end
+    end
+    vim.api.nvim_create_autocmd("OptionSet", {
+      pattern = "winbar",
+      callback = function()
+        if vim.b.codex_nvim_terminal then
+          clear_hint(0)
+        end
+      end,
+    })
     local subcommand = #require("codex.config").get().cmd + 1
     local hidden, stopping
     local function has_output()
@@ -51,6 +67,15 @@ return {
       pattern = "CodexStarted",
       callback = function(event)
         local buf = event.data.bufnr
+        -- A refresh during which-key's input wait can skip OptionSet.
+        vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter", "ModeChanged" }, {
+          buffer = buf,
+          callback = vim.schedule_wrap(function()
+            for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+              clear_hint(win)
+            end
+          end),
+        })
         local review = event.data.argv[subcommand] == "review"
         if review then
           replace_hidden(nil)

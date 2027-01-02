@@ -12,6 +12,8 @@ local function open()
   vim.cmd.Codex()
   assert(vim.b.codex_nvim_terminal and vim.bo.buftype == "terminal", "expected a Codex terminal")
   assert(vim.wo.winfixwidth, "expected a fixed-width Codex pane")
+  vim.wait(10)
+  assert(vim.wo.winbar == "", "expected no Codex input hint")
 end
 
 local function exit()
@@ -32,6 +34,24 @@ require("snacks").dashboard.open({ win = win, sections = { { text = "DVIM" } } }
 local dashboard = api.nvim_get_current_buf()
 open()
 local terminal = api.nvim_get_current_buf()
+local pane = api.nvim_get_current_win()
+vim.wo.winbar = "Review actions"
+api.nvim_set_current_win(win)
+api.nvim_set_current_win(pane)
+vim.wait(10)
+assert(vim.wo.winbar == "Review actions", "Codex replaced custom winbar actions")
+-- Like which-key, process the scheduled refresh inside a non-nested autocmd.
+api.nvim_create_autocmd("ModeChanged", {
+  buffer = terminal,
+  once = true,
+  callback = function()
+    vim.wait(10)
+  end,
+})
+api.nvim_exec_autocmds("ModeChanged", { buffer = terminal })
+vim.wait(10)
+assert(vim.wo.winbar == "Review actions", "Codex hint survived a blocking ModeChanged handler")
+vim.wo.winbar = ""
 assert(vim.fn.maparg("<C-q>", "t") ~= "", "missing Codex hide mapping")
 vim.cmd.CodexToggle()
 assert(api.nvim_get_current_buf() == dashboard, "expected toggle to hide Codex")
