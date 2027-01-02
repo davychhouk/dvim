@@ -1,3 +1,27 @@
+-- Zen mode is also a float, but its file can be replaced.
+local function is_float(win_id)
+  local zen = package.loaded["snacks.zen"]
+  return vim.api.nvim_win_get_config(win_id).relative ~= "" and not (zen and zen.win and zen.win.win == win_id)
+end
+
+-- Keep the quickfix list, terminals and fixed windows; only replace files and the dashboard.
+local function usable(win_id)
+  if not vim.api.nvim_win_is_valid(win_id) or is_float(win_id) or vim.wo[win_id].winfixbuf then
+    return false
+  end
+  local bo = vim.bo[vim.api.nvim_win_get_buf(win_id)]
+  return bo.buftype == "" or bo.filetype == "snacks_dashboard"
+end
+
+vim.api.nvim_create_autocmd("WinLeave", {
+  callback = function()
+    local win_id = vim.api.nvim_get_current_win()
+    if usable(win_id) then
+      vim.t.yazi_last_window = win_id
+    end
+  end,
+})
+
 return function()
   if vim.fn.executable("yazi") == 0 then
     vim.notify("yazi not found on PATH", vim.log.levels.ERROR)
@@ -5,7 +29,6 @@ return function()
   end
   local file = vim.api.nvim_buf_get_name(0)
   local chooser = vim.fn.tempname()
-  local previous = vim.fn.win_getid(vim.fn.winnr("#"))
   local version = vim.system({ "yazi", "--version" }):wait().stdout:match("%d+%.%d+%.%d+")
   local win = Snacks.win({
     style = "float",
@@ -27,30 +50,18 @@ return function()
       -- yazi only writes the chooser file when something was picked.
       local ok, picked = pcall(vim.fn.readfile, chooser)
       os.remove(chooser)
-      -- Zen mode is also a float, but its file can be replaced.
-      local function is_float(win_id)
-        local zen = Snacks.zen.win and Snacks.zen.win.win == win_id
-        return not zen and vim.api.nvim_win_get_config(win_id).relative ~= ""
-      end
-      -- Keep the quickfix list, terminals and fixed windows; only replace files and the dashboard.
-      local function usable(win_id)
-        if not vim.api.nvim_win_is_valid(win_id) or is_float(win_id) or vim.wo[win_id].winfixbuf then
-          return false
-        end
-        local bo = vim.bo[vim.api.nvim_win_get_buf(win_id)]
-        return bo.buftype == "" or bo.filetype == "snacks_dashboard"
-      end
       -- bufnr(path) matches by pattern, so a.ts would count as an open a.tsx.
       local function is_current(path)
         return vim.fn.bufexists(path) == 1 and vim.fn.bufadd(path) == vim.api.nvim_get_current_buf()
       end
       for _, path in ipairs(ok and picked or {}) do
         if not is_current(path) and not usable(vim.api.nvim_get_current_win()) then
-          -- Hide a scratch note, which saves itself, so it doesn't cover the pick.
-          if is_float(vim.api.nvim_get_current_win()) and vim.bo.buftype == "" then
+          -- Hide a scratch note or floating terminal that would cover the pick; both live on in their buffer.
+          if is_float(vim.api.nvim_get_current_win()) and vim.list_contains({ "", "terminal" }, vim.bo.buftype) then
             vim.api.nvim_win_close(0, false)
           end
-          local target = usable(previous) and previous or vim.iter(vim.api.nvim_tabpage_list_wins(0)):find(usable)
+          local last = vim.t.yazi_last_window or -1
+          local target = usable(last) and last or vim.iter(vim.api.nvim_tabpage_list_wins(0)):find(usable)
           if target then
             vim.api.nvim_set_current_win(target)
           else
