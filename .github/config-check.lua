@@ -113,11 +113,17 @@ assert(vim.api.nvim_get_current_buf() == current, "Quitting yazi changed the buf
 vim.api.nvim_buf_set_lines(0, 0, -1, false, { "unsaved" })
 yazi({ picked[2] })
 assert(vim.bo.modified and vim.fn.getline(1) == "unsaved", "Picking the current file dropped unsaved changes")
+local link, prefix = bin .. "/link.tsx", bin .. "/$HOME.ts"
+assert(vim.uv.fs_link(picked[2], link))
+vim.fn.writefile({ "saved" }, prefix)
+yazi({ link, prefix })
+assert(vim.bo[current].modified, "Picking a hard link to the current file dropped unsaved changes")
+assert(vim.fn.expand("%:t") == vim.fs.basename(prefix), "Yazi pick was mistaken for the current file")
 vim.cmd.copen()
 yazi({ picked[1] })
 assert(vim.fn.getqflist({ winid = 0 }).winid ~= 0, "Yazi pick replaced the quickfix list")
 assert(vim.fn.expand("%:t") == vim.fs.basename(picked[1]), "Yazi pick did not open from quickfix")
-for _, open in ipairs({ "copen", "terminal sleep 10" }) do
+for _, open in ipairs({ "copen", "terminal sleep 10", "enew | setlocal winfixbuf" }) do
   vim.cmd(open)
   vim.cmd.only()
   local buf = vim.api.nvim_get_current_buf()
@@ -126,6 +132,13 @@ for _, open in ipairs({ "copen", "terminal sleep 10" }) do
   assert(vim.fn.expand("%:t") == vim.fs.basename(picked[2]), "Yazi pick did not open beside: " .. open)
   vim.api.nvim_buf_delete(buf, { force = true })
 end
+vim.wo.winfixbuf = true
+yazi({ picked[2] })
+assert(#vim.api.nvim_list_wins() == 1, "Picking the current file in a fixed window opened a split")
+vim.cmd.copen()
+yazi({ picked[1] })
+assert(#vim.api.nvim_list_wins() == 3, "Yazi pick did not split beside a fixed window")
+vim.cmd.only()
 
 local bootstrap = vim
   .system({ vim.v.progpath, "--headless", "-i", "NONE", "-u", "lua/core/lazy.lua", "+qa" }, {

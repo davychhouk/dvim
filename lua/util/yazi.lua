@@ -21,21 +21,26 @@ return function()
       -- yazi only writes the chooser file when something was picked.
       local ok, picked = pcall(vim.fn.readfile, chooser)
       os.remove(chooser)
-      -- Open picks in a file window or the dashboard, never over the quickfix list or a terminal.
-      if ok and vim.bo.buftype ~= "" then
-        local target = vim.iter(vim.api.nvim_tabpage_list_wins(0)):find(function(w)
-          local bo = vim.bo[vim.api.nvim_win_get_buf(w)]
-          return bo.buftype == "" or bo.filetype == "snacks_dashboard"
-        end)
-        if target then
-          vim.api.nvim_set_current_win(target)
-        else
-          vim.cmd.split()
-        end
+      -- Keep the quickfix list, terminals and fixed windows; only replace files and the dashboard.
+      local function usable(win_id)
+        local bo = vim.bo[vim.api.nvim_win_get_buf(win_id)]
+        return not vim.wo[win_id].winfixbuf and (bo.buftype == "" or bo.filetype == "snacks_dashboard")
+      end
+      -- bufnr(path) matches by pattern, so a.ts would count as an open a.tsx.
+      local function is_current(path)
+        return vim.fn.bufexists(path) == 1 and vim.fn.bufadd(path) == vim.api.nvim_get_current_buf()
       end
       for _, path in ipairs(ok and picked or {}) do
+        if not is_current(path) and not usable(0) then
+          local target = vim.iter(vim.api.nvim_tabpage_list_wins(0)):find(usable)
+          if target then
+            vim.api.nvim_set_current_win(target)
+          else
+            vim.cmd.split()
+          end
+        end
         -- :edit on the current file would reload it and drop unsaved changes.
-        if vim.uv.fs_realpath(path) ~= vim.uv.fs_realpath(vim.api.nvim_buf_get_name(0)) then
+        if not is_current(path) then
           vim.cmd.edit(vim.fn.fnameescape(path))
         end
       end
