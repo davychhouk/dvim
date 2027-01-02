@@ -160,7 +160,7 @@ yazi({ picked[2] })
 assert(vim.api.nvim_get_current_win() == last, "Yazi pick skipped the last used file window")
 vim.cmd.only()
 
-Snacks.terminal.open("sleep 10", { win = { position = "float" } })
+Snacks.terminal.open("sleep 10", { auto_close = false, win = { position = "float" } })
 local term, job = vim.api.nvim_get_current_win(), vim.bo.channel
 yazi({ picked[1] })
 assert(term ~= last and not vim.api.nvim_win_is_valid(term), "A floating terminal covers the yazi pick")
