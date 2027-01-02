@@ -82,7 +82,10 @@ local picked = { bin .. "/a b.txt", bin .. "/$HOME.tsx" }
 for _, path in ipairs(picked) do
   vim.fn.writefile({ "saved" }, path)
 end
-vim.fn.writefile({ "#!/bin/sh", '[ -z "$PICKED" ] || printf "%s\\n" "$PICKED" > "$2"' }, bin .. "/yazi")
+vim.fn.writefile(
+  { "#!/bin/sh", '[ -z "$PICKED" ] || printf "%s\\n" "$PICKED" > "$2"', "exit ${YAZI_EXIT:-0}" },
+  bin .. "/yazi"
+)
 vim.fn.setfperm(bin .. "/yazi", "rwxr-xr-x")
 local function yazi(paths)
   vim.env.PICKED = table.concat(paths, "\n")
@@ -99,6 +102,8 @@ local function yazi(paths)
     end),
     "Yazi float stayed open"
   )
+  -- Headless nvim never applies yazi's startinsert, and a pending one hides later errors.
+  vim.cmd.stopinsert()
 end
 yazi(picked)
 local opened = vim.tbl_map(function(buf)
@@ -123,22 +128,59 @@ vim.cmd.copen()
 yazi({ picked[1] })
 assert(vim.fn.getqflist({ winid = 0 }).winid ~= 0, "Yazi pick replaced the quickfix list")
 assert(vim.fn.expand("%:t") == vim.fs.basename(picked[1]), "Yazi pick did not open from quickfix")
-for _, open in ipairs({ "copen", "terminal sleep 10", "enew | setlocal winfixbuf" }) do
+for i, open in ipairs({ "copen", "terminal sleep 10", "enew | setlocal winfixbuf" }) do
   vim.cmd(open)
   vim.cmd.only()
+  -- Codex sets its pane up like this.
+  vim.wo.number, vim.wo.relativenumber, vim.wo.signcolumn = false, false, "no"
   local buf = vim.api.nvim_get_current_buf()
-  yazi({ picked[2] })
+  -- A buffer that was shown before would bring its own window options.
+  yazi({ bin .. "/new" .. i })
   assert(#vim.fn.win_findbuf(buf) == 1, "Yazi pick replaced the only window: " .. open)
-  assert(vim.fn.expand("%:t") == vim.fs.basename(picked[2]), "Yazi pick did not open beside: " .. open)
+  assert(vim.fn.expand("%:t") == "new" .. i, "Yazi pick did not open beside: " .. open)
+  assert(
+    vim.wo.number and vim.wo.relativenumber and vim.wo.signcolumn == "yes",
+    "Yazi split kept pane options: " .. open
+  )
   vim.api.nvim_buf_delete(buf, { force = true })
 end
 vim.wo.winfixbuf = true
-yazi({ picked[2] })
+yazi({ bin .. "/new3" })
 assert(#vim.api.nvim_list_wins() == 1, "Picking the current file in a fixed window opened a split")
 vim.cmd.copen()
 yazi({ picked[1] })
 assert(#vim.api.nvim_list_wins() == 3, "Yazi pick did not split beside a fixed window")
 vim.cmd.only()
+
+vim.cmd("vsplit | wincmd l")
+local last = vim.api.nvim_get_current_win()
+vim.cmd("botright copen")
+yazi({ picked[2] })
+assert(vim.api.nvim_get_current_win() == last, "Yazi pick skipped the last used file window")
+vim.cmd.only()
+
+Snacks.scratch({ ft = "lua", root = bin })
+local note = vim.api.nvim_get_current_win()
+yazi({ picked[1] })
+assert(note ~= last and not vim.api.nvim_win_is_valid(note), "The scratch note covers the yazi pick")
+assert(vim.api.nvim_get_current_win() == last, "Yazi pick did not focus the last used file window")
+assert(vim.fn.expand("%:t") == vim.fs.basename(picked[1]), "Yazi pick did not open from the scratch note")
+Snacks.zen()
+local zen = vim.api.nvim_get_current_win()
+yazi({ picked[2] })
+assert(zen ~= last and vim.api.nvim_get_current_win() == zen, "Yazi pick left zen mode")
+assert(vim.fn.expand("%:t") == vim.fs.basename(picked[2]), "Yazi pick did not open in zen mode")
+Snacks.zen()
+
+local notify, messages = vim.notify, {}
+vim.notify = function(msg)
+  table.insert(messages, msg)
+end
+yazi({})
+vim.env.YAZI_EXIT = "3"
+yazi({})
+vim.notify = notify
+assert(#messages == 1 and messages[1]:find("code 3", 1, true), "Only a failing yazi should report an error")
 
 local bootstrap = vim
   .system({ vim.v.progpath, "--headless", "-i", "NONE", "-u", "lua/core/lazy.lua", "+qa" }, {
