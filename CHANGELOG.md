@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.5] - 2027-01-01
+
+### Added
+
+- `<leader>fy` opens yazi in a float to browse and pick files ([#49](https://github.com/davychhouk/dvim/pull/49)).
+
 ## [1.0.4] - 2026-12-26
 
 ### Added

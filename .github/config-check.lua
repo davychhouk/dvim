@@ -2,6 +2,7 @@ local plugins = vim.fn.stdpath("data") .. "/lazy/"
 vim.opt.rtp:prepend(".")
 vim.opt.rtp:append(plugins .. "schemastore.nvim")
 vim.opt.rtp:append(plugins .. "nvim-treesitter")
+vim.opt.rtp:append(plugins .. "snacks.nvim")
 
 vim.cmd("filetype indent on")
 require("core.options")
@@ -75,6 +76,33 @@ assert(
   end),
   "Codebook should stop after the last detach"
 )
+
+require("snacks")
+local picked = { bin .. "/a b.txt", bin .. "/$HOME.tsx" }
+vim.fn.writefile({ "#!/bin/sh", '[ -z "$PICKED" ] || printf "%s\\n" "$PICKED" > "$2"' }, bin .. "/yazi")
+vim.fn.setfperm(bin .. "/yazi", "rwxr-xr-x")
+local function yazi(paths)
+  vim.env.PICKED = table.concat(paths, "\n")
+  local wins = #vim.api.nvim_list_wins()
+  require("util.yazi")()
+  assert(#vim.api.nvim_list_wins() > wins, "Yazi did not open a float")
+  assert(
+    vim.wait(2000, function()
+      return #vim.api.nvim_list_wins() == wins
+    end),
+    "Yazi float stayed open"
+  )
+end
+yazi(picked)
+local opened = vim.tbl_map(function(buf)
+  return vim.fs.basename(buf.name)
+end, vim.fn.getbufinfo({ buflisted = 1 }))
+for _, path in ipairs(picked) do
+  assert(vim.list_contains(opened, vim.fs.basename(path)), "Yazi pick was not opened: " .. path)
+end
+local current = vim.api.nvim_get_current_buf()
+yazi({})
+assert(vim.api.nvim_get_current_buf() == current, "Quitting yazi changed the buffer")
 
 local bootstrap = vim
   .system({ vim.v.progpath, "--headless", "-i", "NONE", "-u", "lua/core/lazy.lua", "+qa" }, {
